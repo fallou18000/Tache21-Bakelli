@@ -19,4 +19,8 @@ router.use('/objectifs', require('./objectifs.routes'));
 router.use('/rapports', require('./rapports.routes'));
 router.use('/parametres', require('./parametres.routes'));
 
+router.use('/mobile', require('./mobile.routes'));
+router.use('/appels', require('./appels.routes'));
+
+
 module.exports = router;

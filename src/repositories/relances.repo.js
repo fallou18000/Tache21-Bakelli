@@ -37,3 +37,28 @@ exports.liste = async (entrepriseId, userIds, filtre) => {
   );
   return rows;
 };
+
+
+// Programmer une relance : l'INSERT ne réussit que si le prospect appartient au commercial
+exports.creer = async (entrepriseId, userId, prospectId, datePrevue, type, note) => {
+  const { rows } = await query(
+    `INSERT INTO relance (date_prevue, type, note, prospect_id)
+     SELECT $4::timestamp, $5::text, $6::text, p.id
+     FROM prospect p
+     WHERE p.id = $1::int AND p.entreprise_id = $2 AND p.commercial_id = $3
+     RETURNING id, date_prevue AS "datePrevue", type, note, fait`,
+    [prospectId, entrepriseId, userId, datePrevue, type, note]
+  );
+  return rows[0];
+};
+
+exports.marquer = async (userId, id, fait) => {
+  const { rows } = await query(
+    `UPDATE relance SET fait = $3
+     FROM prospect p
+     WHERE relance.id = $1 AND p.id = relance.prospect_id AND p.commercial_id = $2
+     RETURNING relance.id, relance.fait`,
+    [id, userId, fait]
+  );
+  return rows[0];
+};

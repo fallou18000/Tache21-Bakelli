@@ -1,4 +1,4 @@
-const CLES = ['semaine', 'mois', 'mois_precedent', 'trimestre'];
+const CLES = ['jour', 'semaine', 'mois', 'mois_precedent', 'trimestre'];
 
 const jour = (d, k) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + k);
 
@@ -10,7 +10,11 @@ function bornes(cle) {
   const lundi = jour(auj, -((auj.getDay() + 6) % 7));
   let debut, fin, debutPrec;
 
-  if (cle === 'semaine') {
+  if (cle === 'jour') {
+    debut = auj;
+    fin = jour(auj, 1);
+    debutPrec = jour(auj, -1);
+  } else if (cle === 'semaine') {
     debut = lundi;
     fin = jour(lundi, 7);
     debutPrec = jour(lundi, -7);

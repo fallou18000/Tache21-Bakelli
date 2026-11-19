@@ -3,8 +3,8 @@ const teamService = require('./team.service');
 const HttpError = require('../utils/HttpError');
 
 const TYPES = ['appels', 'contacts', 'rdv', 'propositions', 'ventes'];
-const PERIODES = ['semaine', 'mois'];
-const UNITE = { semaine: 'week', mois: 'month' };
+const PERIODES = ['jour', 'semaine', 'mois'];
+const UNITE = { jour: 'day', semaine: 'week', mois: 'month' };
 
 const verifierPeriode = (p = 'semaine') => {
   if (!PERIODES.includes(p)) throw new HttpError(400, 'Période invalide');

@@ -24,9 +24,11 @@ exports.findByEmail = async (email) => {
 
 exports.findById = async (entrepriseId, id) => {
   const { rows } = await query(
-    `SELECT u.id, u.nom, u.email, u.entreprise_id, r.nom AS role
+    `SELECT u.id, u.nom, u.email, u.telephone, u.poste, u.entreprise_id,
+            e.nom AS entreprise, r.nom AS role
      FROM users u
      JOIN role r ON r.id = u.role_id
+     JOIN entreprise e ON e.id = u.entreprise_id
      WHERE u.entreprise_id = $1 AND u.id = $2`,
     [entrepriseId, id]
   );
