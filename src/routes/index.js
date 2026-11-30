@@ -11,6 +11,7 @@ router.get('/team/test', requireAuth, requireRole('manager', 'admin'),
 router.use('/prospects', require('./prospects.routes')); 
 
 router.use('/equipe', require('./equipe.routes'));
+router.use('/equipes', require('./equipes.routes'));
 
 router.use('/activites', require('./activites.routes'));
 

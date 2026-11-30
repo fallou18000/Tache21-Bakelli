@@ -1,47 +1,22 @@
 const { query } = require('../config/db');
+const { CONTACTS_SQL } = require('../utils/resultats');
 
-const CONTACTS = `('A rappeler','interesse','tres interesse','rdv obtenu',
-                   'pas interesse','vente','devis demande')`;
-
-// Une ligne par commercial visible
+// Une ligne par commercial visible, avec son équipe
 exports.listeCommerciaux = async (entrepriseId, userIds) => {
   const { rows } = await query(
-    `SELECT u.id, u.nom, u.poste,
+    `SELECT u.id, u.nom, u.poste, u.equipe_id AS "equipeId", eq.nom AS equipe,
             COUNT(a.id)::int AS appels,
             COUNT(a.id) FILTER (WHERE a.resultat = 'rdv obtenu')::int AS rdv,
             COUNT(a.id) FILTER (WHERE a.resultat = 'vente')::int AS ventes,
             COALESCE(SUM(a.duree), 0)::int AS "tempsTotalSec"
      FROM users u
      JOIN role r ON r.id = u.role_id AND r.nom = 'commercial'
+     LEFT JOIN equipe eq ON eq.id = u.equipe_id
      LEFT JOIN appel a ON a.user_id = u.id
      WHERE u.entreprise_id = $1 AND u.id = ANY($2)
-     GROUP BY u.id, u.nom, u.poste
+     GROUP BY u.id, u.nom, u.poste, u.equipe_id, eq.nom
      ORDER BY u.nom`,
     [entrepriseId, userIds]
-  );
-  return rows;
-};
-
-// Progression moyenne des objectifs, sur la semaine en cours
-exports.objectifs = async (userIds) => {
-  const { rows } = await query(
-    `SELECT o.user_id,
-            ROUND(100 * AVG(LEAST(1.0,
-              CASE o.type WHEN 'appels' THEN c.appels
-                          WHEN 'rdv'    THEN c.rdv
-                          WHEN 'ventes' THEN c.ventes END::numeric
-              / NULLIF(o.valeur_cible, 0))))::int AS pourcentage
-     FROM objectif o
-     JOIN LATERAL (
-       SELECT COUNT(*) AS appels,
-              COUNT(*) FILTER (WHERE resultat = 'rdv obtenu') AS rdv,
-              COUNT(*) FILTER (WHERE resultat = 'vente') AS ventes
-       FROM appel
-       WHERE user_id = o.user_id AND date_heure >= date_trunc('week', now())
-     ) c ON TRUE
-     WHERE o.user_id = ANY($1)
-     GROUP BY o.user_id`,
-    [userIds]
   );
   return rows;
 };
@@ -60,7 +35,7 @@ exports.profil = async (entrepriseId, id) => {
 exports.chiffres = async (id) => {
   const { rows } = await query(
     `SELECT COUNT(*)::int AS appels,
-            COUNT(*) FILTER (WHERE resultat IN ${CONTACTS})::int AS contacts,
+            COUNT(*) FILTER (WHERE resultat IN ${CONTACTS_SQL})::int AS contacts,
             COUNT(*) FILTER (WHERE resultat = 'rdv obtenu')::int AS rdv,
             COUNT(*) FILTER (WHERE resultat = 'devis demande')::int AS propositions,
             COUNT(*) FILTER (WHERE resultat = 'vente')::int AS ventes,
