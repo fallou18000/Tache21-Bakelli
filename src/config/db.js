@@ -1,3 +1,4 @@
+
 const { Pool } = require('pg');
 const env = require('./env');
 
@@ -7,6 +8,14 @@ const pool = new Pool({
   database: env.DB_NAME,
   password: env.DB_PASSWORD,
   port: env.DB_PORT,
+
+  // Connexion sécurisée obligatoire pour Neon
+  ssl: {
+    rejectUnauthorized: false
+  }
 });
 
-module.exports = { pool, query: (text, params) => pool.query(text, params) };
+module.exports = {
+  pool,
+  query: (text, params) => pool.query(text, params)
+};
